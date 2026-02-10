@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>My Valentine ❤️</title>
+<style>
+  body {
+    margin: 0;
+    font-family: 'Georgia', serif;
+    text-align: center;
+    overflow: hidden;
+    position: relative;
+    height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    background: #ffdde1;
+    transition: background 2s ease;
+  }
+
+  .container {
+    max-width: 900px;
+    padding: 40px;
+    background: rgba(0,0,0,0.45);
+    border-radius: 25px;
+    box-shadow: 0 0 30px rgba(0,0,0,0.3);
+    z-index: 1;
+  }
+
+  .poem {
+    display: none;
+    font-size: 21px;
+    line-height: 1.8;
+    margin-bottom: 50px;
+    opacity: 0;
+    transition: opacity 1s;
+  }
+
+  .poem.show { display: block; opacity: 1; }
+
+  .highlight {
+    color: #ffe1e9;
+    text-shadow: 0 0 8px #ff4d6d;
+    animation: glow 2s infinite alternate;
+  }
+
+  @keyframes glow {
+    0% { text-shadow: 0 0 8px #ff4d6d; }
+    50% { text-shadow: 0 0 15px #ff1e4d; }
+    100% { text-shadow: 0 0 8px #ff4d6d; }
+  }
+
+  button {
+    background-color: #ff4d6d;
+    border: none;
+    padding: 16px 35px;
+    font-size: 20px;
+    color: white;
+    border-radius: 35px;
+    cursor: pointer;
+    transition: 0.4s;
+    box-shadow: 0 0 20px rgba(255,77,109,0.6);
+    margin: 10px;
+  }
+
+  button:hover {
+    background-color: #ff1e4d;
+    box-shadow: 0 0 30px rgba(255,30,77,0.8);
+  }
+
+  #finalMessage {
+    display: none;
+    font-size: 28px;
+    font-weight: bold;
+    margin-top: 30px;
+    color: #ffe1e9;
+    animation: pulse 1s infinite alternate;
+  }
+
+  @keyframes pulse {
+    from { transform: scale(1); }
+    to { transform: scale(1.1); }
+  }
+
+  .heart, .star {
+    position: absolute;
+    animation: floatUp linear forwards;
+  }
+
+  .heart { color: #ff4d6d; }
+  .star { color: #fff9a3; }
+
+  @keyframes floatUp {
+    0% { transform: translateY(0) scale(1); opacity: 1; }
+    100% { transform: translateY(-120vh) scale(0.7); opacity: 0; }
+  }
+</style>
+</head>
+<body>
+<div class="container" id="startScreen">
+  <h1>Will you be my Valentine? 💖</h1>
+  <button id="yesBtn">Yes</button>
+  <button id="noBtn">No</button>
+</div>
+
+<div class="container" id="poemScreen" style="display:none;">
+  <div class="poem" id="poem1"></div>
+  <div class="poem" id="poem2"></div>
+  <div class="poem" id="poem3"></div>
+  <div class="poem" id="poem4"></div>
+  <div class="poem" id="poem5"></div>
+  <div class="poem" id="poem6"></div>
+  <div id="finalMessage">Te amo como no tienes idea, cada momento a tu lado es una nueva aventura por vivir, cada pensamiento por las mañanas eres tú lo que quiero aquí, llenas de felicidad mi vida y te amo y amaré en cada vida, en cada universo 💖</div>
+  <button id="nextBtn">Next ❤️</button>
+</div>
+
+<audio id="bgMusic" loop>
+  <source src="https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3" type="audio/mpeg">
+</audio>
+
+<script>
+const poemsText = [
+  {text: `My love,  
+You are my <span class="highlight">sun</span> in the coldest mornings,  
+the golden warmth that reaches my <span class="highlight">soul</span> before anything else.  
+When I think of you, the world glows softly,  
+like sunlight spilling gently through a window.  
+Your <span class="highlight">smile</span> is brighter than the dawn,  
+your <span class="highlight">laughter</span> a melody that dances across my chest,  
+making my heart beat faster, yet feel calm at the same time.  
+Even in the darkest days, your presence is a <span class="highlight">fire</span> I can rely on,  
+a <span class="highlight">light</span> that guides me home no matter where I wander.`, bg:'#ffdde1'},
+  {text: `Every <span class="highlight">star</span> I see reminds me of you,  
+because even far away, you shine brighter than anything I’ve ever known.  
+I find myself tracing the sky,  
+imagining your <span class="highlight">laughter</span> hiding among constellations,  
+your <span class="highlight">smile</span> reflected in the silver glow of the moon,  
+your eyes twin galaxies of <span class="highlight">blue</span> and <span class="highlight">green</span>  
+that hold mysteries and tenderness all at once.  
+When night falls, I close my eyes and feel your <span class="highlight">light</span>,  
+and suddenly, I am no longer lost,  
+for you are everywhere I look, everywhere I feel.`, bg:'#ffe1e9'},
+  {text: `From the first moment I gazed into your eyes,  
+I knew the universe had woven <span class="highlight">magic</span> and wonder into your being.  
+Your gaze is my orbit, my steady planet,  
+my <span class="highlight">Saturn</span> with rings of eternity that hold me gently in your world.  
+With every look, time stops, and the universe whispers:  
+"This <span class="highlight">love</span> is timeless, unbreakable, infinite."  
+Your touch grounds me, your voice calms me,  
+your embrace makes every storm fade away,  
+and in your arms, I feel the eternity I always dreamed of.`, bg:'#fceabb'},
+  {text: `Your <span class="highlight">love</span> is fire and calm,  
+a perfect balance of <span class="highlight">passion</span> and tenderness.  
+I adore how you care for me,  
+always ensuring I’m fed, safe, loved, remembered.  
+I cherish the way you hold my hand,  
+pressing it gently to sleep beside me,  
+how your body curves into mine perfectly,  
+how your eyes sparkle with mischief or <span class="highlight">laughter</span>,  
+how every touch ignites a <span class="highlight">warmth</span> I can feel from my fingertips to my heart.  
+With you, desire and comfort exist in harmony,  
+and I never want to leave that world we create together.`, bg:'#f6d365'},
+  {text: `I love everything about you:  
+the way you step out of the shower, the warmth of your <span class="highlight">skin</span>,  
+our shared baths that feel like private galaxies,  
+walking hand in hand through streets and paths,  
+trying new foods, discovering flavors with laughter spilling between us.  
+Your <span class="highlight">laughter</span>, your drama, your gentle care, your tiny quirks,  
+every detail of you fascinates me.  
+Even the songs we listen to—Coldplay’s melodies—  
+become an echo of your presence,  
+turning ordinary moments into memories I want to freeze forever.`, bg:'#c1fba4'},
+  {text: `Even the stars envy your <span class="highlight">light</span>,  
+even the sun bows to your warmth.  
+My <span class="highlight">love</span> for you grows with every heartbeat,  
+every glance, every whispered word.  
+Distance cannot dim it, silence cannot weaken it,  
+and time only makes it more infinite.  
+You are my <span class="highlight">home</span>, my joy, my eternity,  
+my Saturn, my sun, my guiding <span class="highlight">stars</span>.  
+Say you’ll be my Valentine, and I will spend every day proving  
+that my <span class="highlight">love</span> for you is limitless, unending, and more beautiful than the universe itself.`, bg:'#a0c4ff'}
+];
+
+const startScreen = document.getElementById('startScreen');
+const poemScreen = document.getElementById('poemScreen');
+const nextBtn = document.getElementById('nextBtn');
+const finalMessage = document.getElementById('finalMessage');
+const yesBtn = document.getElementById('yesBtn');
+const noBtn = document.getElementById('noBtn');
+const bgMusic = document.getElementById('bgMusic');
+
+let poemIndex = 0;
+
+function typeText(element, text, callback) {
+  element.innerHTML = '';
+  let i = 0;
+  const interval = setInterval(() => {
+    if(i < text.length){
+      element.innerHTML += text[i] === '\n'? '<br>': text[i];
+      i++;
+    } else {
+      clearInterval(interval);
+      if(callback) callback();
+    }
+  }, 25);
+}
+
+function showPoem(i){
+  if(i < poemsText.length){
+    const poemDiv = document.getElementById(`poem${i+1}`);
+    document.querySelectorAll('.poem').forEach(p => p.style.display = 'none');
+    poemScreen.style.background = poemsText[i].bg;
+    poemDiv.style.display = 'block';
+    typeText(poemDiv, poemsText[i].text);
+  } else {
+    nextBtn.style.display = 'none';
+    finalMessage.style.display = 'block';
+    createConfetti();
+  }
+}
+
+nextBtn.addEventListener('click', ()=>{
+  showPoem(poemIndex);
+  poemIndex++;
+});
+
+yesBtn.addEventListener('click', ()=>{
+  startScreen.style.display = 'none';
+  poemScreen.style.display = 'block';
+  showPoem(poemIndex);
+  poemIndex++;
+  bgMusic.play();
+});
+
+noBtn.addEventListener('click', ()=>{
+  startScreen.innerHTML = '<h2>I hope you change your mind someday 💖</h2>';
+});
+
+function createHeartOrStar() {
+  const element = document.createElement('div');
+  if(Math.random() > 0.3){
+    element.className='heart';
+    element.innerHTML='❤️';
+  } else {
+    element.className='star';
+    element.innerHTML='✨';
+  }
+  element.style.left=Math.random()*100+'vw';
+  element.style.fontSize=(Math.random()*12+16)+'px';
+  element.style.animationDuration=(5+Math.random()*5)+'s';
+  document.body.appendChild(element);
+  setTimeout(()=>element.remove(),6000);
+}
+
+setInterval(createHeartOrStar,500);
+
+function createConfetti(){
+  for(let i=0;i<100;i++){
+    createHeartOrStar();
+  }
+}
+</script>
+</body>
+</html>
